@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kasir Es Kopi Login PIN</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+
+<div class="max-w-md mx-auto p-4">
+
+  <!-- LOGIN -->
+  <div id="loginBox" class="bg-white p-4 rounded-xl shadow">
+    <h2 class="text-xl font-bold mb-3 text-center">Login Gerobak (PIN)</h2>
+    <input type="text" id="namaUser" placeholder="Nama Gerobak" class="w-full p-2 border rounded mb-2">
+    <input type="password" id="pinUser" placeholder="PIN" class="w-full p-2 border rounded mb-3">
+    <button onclick="login()" class="w-full bg-blue-500 text-white p-2 rounded-xl">Masuk</button>
+  </div>
+
+  <!-- APP -->
+  <div id="app" class="hidden">
+    <h1 class="text-2xl font-bold text-center mb-2">☕ Kasir Es Kopi</h1>
+    <p class="text-center mb-4">User: <span id="userAktif"></span></p>
+
+    <!-- Produk -->
+    <div class="grid grid-cols-2 gap-3 mb-4">
+      <button onclick="pilihProduk('Es Kopi Susu',15000)" class="bg-white p-3 rounded-xl shadow">Es Kopi Susu<br>15K</button>
+      <button onclick="pilihProduk('Americano',12000)" class="bg-white p-3 rounded-xl shadow">Americano<br>12K</button>
+      <button onclick="pilihProduk('Latte',18000)" class="bg-white p-3 rounded-xl shadow">Latte<br>18K</button>
+      <button onclick="pilihProduk('Cappuccino',20000)" class="bg-white p-3 rounded-xl shadow">Cappuccino<br>20K</button>
+    </div>
+
+    <!-- Detail -->
+    <div class="bg-white p-4 rounded-xl shadow mb-4">
+      <p id="produk" class="font-bold">Produk: -</p>
+      <p>Harga: Rp <span id="harga">0</span></p>
+
+      <div class="flex items-center mt-2">
+        <button onclick="kurang()" class="px-3 py-1 bg-gray-300 rounded">-</button>
+        <span id="jumlah" class="px-4">1</span>
+        <button onclick="tambah()" class="px-3 py-1 bg-gray-300 rounded">+</button>
+      </div>
+
+      <p class="mt-2 font-bold">Total: Rp <span id="total">0</span></p>
+
+      <select id="metode" class="w-full mt-2 p-2 border rounded">
+        <option>CASH</option>
+        <option>QRIS</option>
+      </select>
+
+      <button onclick="simpan()" class="w-full mt-3 bg-green-500 text-white p-2 rounded-xl">Simpan Transaksi</button>
+      <button onclick="logout()" class="w-full mt-2 bg-red-500 text-white p-2 rounded-xl">Logout</button>
+      <p id="status" class="text-center mt-2"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+let produk = "";
+let harga = 0;
+let jumlah = 1;
+
+const url = "https://script.google.com/macros/s/AKfycbwyhp01TcMDznv8lMZNNiWB3JnHZqfJ2TsexmGviu8I92umpo4rFzN40DoHpHJAOH1O/exec";
+
+// DATABASE USER + PIN (bisa kamu ubah)
+const users = {
+  "GB001": "123",
+  "GB002": "321",
+  "GB003": "111",
+  "GB004": "222",
+  "GB005": "333"
+};
+
+// LOGIN SYSTEM PIN
+function login() {
+  const nama = document.getElementById("namaUser").value;
+  const pin = document.getElementById("pinUser").value;
+
+  if (!users[nama]) {
+    alert("User tidak terdaftar!");
+    return;
+  }
+
+  if (users[nama] !== pin) {
+    alert("PIN salah!");
+    return;
+  }
+
+  localStorage.setItem("user", nama);
+  loadUser();
+}
+
+function loadUser() {
+  const user = localStorage.getItem("user");
+  if (user) {
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("app").classList.remove("hidden");
+    document.getElementById("userAktif").innerText = user;
+  }
+}
+
+function logout() {
+  localStorage.removeItem("user");
+  location.reload();
+}
+
+window.onload = loadUser;
+
+function pilihProduk(nama, hrg) {
+  produk = nama;
+  harga = hrg;
+  jumlah = 1;
+  update();
+}
+
+function tambah() {
+  jumlah++;
+  update();
+}
+
+function kurang() {
+  if (jumlah > 1) jumlah--;
+  update();
+}
+
+function update() {
+  document.getElementById("produk").innerText = "Produk: " + produk;
+  document.getElementById("harga").innerText = harga;
+  document.getElementById("jumlah").innerText = jumlah;
+  document.getElementById("total").innerText = harga * jumlah;
+}
+
+function simpan() {
+  const user = localStorage.getItem("user");
+
+  if (!produk) {
+    alert("Pilih produk dulu!");
+    return;
+  }
+
+  let data = {
+    gerobak: user,
+    produk: produk,
+    harga: harga,
+    jumlah: jumlah,
+    metode: document.getElementById("metode").value,
+    catatan: ""
+  };
+
+  fetch(url, {
+    method: "POST",
+    body: JSON.stringify(data)
+  })
+  .then(res => res.text())
+  .then(() => {
+    document.getElementById("status").innerText = "✅ Tersimpan oleh " + user;
+  });
+}
+</script>
+
+</body>
+</html>
